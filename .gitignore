@@ -1,0 +1,26 @@
+
+*.raw *.log *.net *.op.raw *.fft *.plt *.fra *.ac0 *.dc0 *.tran0 *.noise0 *.meas *.backup
+
+*.asy.bak *.asc.bak *.cir.bak *.plt.bak *.tmp
+
+
+-backups/ _autosave- *.kicad_pcb-bak *.kicad_sch-bak *.kicad_pro-bak *.kicad_prl *.kicad_wks.lck
+
+*.lck
+
+Gerber/
+Fabrication/
+*.gbr
+*.drl
+*.pos
+*.csv
+
+*.cir *.raw *.msh *.res *.dat *.mdl
+fp-info-cache sym-lib-table.bak fp-lib-table.bak
+
+*.FCStd1 *.FCStd2 *.FCBak
+*.tmp *.autosave *.bak
+
+*.o *.obj *.lo *.elf *.hex *.eep *.bin *.out *.a *.lib *.so *.dll *.dylib
+*.cof *.eep.hex *.srec *.elf
+*.axf *.map *.list *.lst *.svd.bak
