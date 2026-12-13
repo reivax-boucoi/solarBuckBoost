@@ -1,0 +1,203 @@
+Project: Solar-powered DC water heater with MCU-controlled MPPT
+1. Project objective
+
+Design a batteryless solar water-heating system using one 410 W photovoltaic panel to power an existing 150 L electric water heater.
+
+The system should:
+
+Extract maximum available PV power using MPPT.
+Convert PV voltage to the variable voltage required by the heating element.
+Operate under both low and maximum solar irradiance.
+Use an MCU for MPPT and converter control.
+Use solar energy preferentially.
+Switch to existing mains heating when tank temperature falls below 45°C.
+Allow solar heating up to 65°C.
+Avoid batteries and use the water tank as thermal storage.
+
+Mains switchover is already implemented and is outside the scope of the converter design.
+
+2. Hardware specifications
+PV panel
+Parameter	Value
+Maximum power	410 W
+Vmp	31.1 V
+Imp	13.2 A
+Voc	37.3 V
+Isc	14.06 A
+
+Panel installation:
+
+Location: Toulouse, France.
+Orientation: North.
+Afternoon shading after approximately 14:00.
+Position cannot be optimized further.
+Water heater
+Parameter	Value
+Tank capacity	150 L
+Heating element	Resistive
+Nominal voltage	230 VAC
+Nominal power	1800 W
+Measured cold resistance	27.3 Ω
+Standing heat loss	1.6 kWh/24h at 65°C
+Mains switchover threshold	45°C
+Maximum permitted solar heating target	65°C
+
+The heating element is electrically resistive, so output polarity does not matter.
+
+Its measured cold resistance is 27.3 Ω. Resistance varies with temperature.
+
+3. Thermal energy calculations
+
+Weekly hot-water consumption:
+
+30 L/week.
+Cold water: 10°C.
+Hot water: 50°C.
+
+Energy needed for consumed water:
+
+E = m × Cp × ΔT
+
+E = 30 × 4186 × 40 / 3,600,000
+
+E = 1.395 kWh/week.
+
+Tank standby losses
+
+Specified loss at 65°C:
+
+1.6 × 7 = 11.2 kWh/week.
+
+Assuming ambient temperature of 20°C and approximately linear heat-loss dependence on temperature difference:
+
+Average tank temperature	Standby loss/week	Total weekly energy including water consumption
+45°C	6.22 kWh	7.62 kWh
+50°C	7.47 kWh	8.87 kWh
+55°C	8.71 kWh	10.10 kWh
+60°C	9.96 kWh	11.35 kWh
+65°C	11.20 kWh	12.60 kWh
+
+These are estimates. Actual losses depend on tank temperature history and ambient temperature.
+
+The specified 1.6 kWh/day is explicitly for operation at 65°C, not 50°C.
+
+Thermal storage capacity
+
+For 150 L:
+
+Temperature range	Stored thermal energy
+45–50°C	0.872 kWh
+45–55°C	1.744 kWh
+45–60°C	2.616 kWh
+45–65°C	3.489 kWh
+
+The controller should use available solar energy to increase tank temperature, up to 65°C, subject to independent safety and hygiene controls.
+
+4. Solar production
+
+The north-facing orientation and afternoon shading substantially reduce production.
+
+Previous preliminary estimate:
+
+Approximately 160–250 kWh/year.
+Approximately 3.1–4.8 kWh/week averaged over the year.
+
+These are rough estimates, NOT a validated PVGIS simulation.
+
+A proper estimate requires panel inclination, shading geometry and a PVGIS calculation.
+
+The panel cannot be repositioned.
+
+5. DC-DC converter requirements
+
+Maximum PV input:
+
+31.1 V nominal MPP.
+13.2 A nominal MPP.
+410.5 W nominal peak power.
+
+Assuming 92% converter efficiency:
+
+Pout = 410.5 × 0.92 = 377.7 W.
+
+Using 27.3 Ω:
+
+Vout = sqrt(377.7 × 27.3) = 101.5 V.
+
+Iout = 101.5 / 27.3 = 3.72 A.
+
+Thus the converter should handle approximately:
+
+410 W PV input.
+380 W heater output.
+31 V nominal PV input.
+Up to approximately 102 V heater voltage.
+Approximately 3.7 A output current.
+
+The converter must support variable power from very low illumination through maximum irradiance.
+
+6. Topology discussion
+
+Three possibilities were considered:
+
+Single-switch, single-inductor inverting buck-boost.
+Two-switch synchronous inverting buck-boost.
+Four-switch non-inverting synchronous buck-boost.
+
+A negative output is acceptable because the heating element is purely resistive.
+
+The four-switch topology was initially recommended, but the user questioned whether it was necessary.
+
+The preferred direction for further investigation is now:
+
+Single-switch, single-inductor, classical inverting buck-boost.
+
+Reasons:
+
+One controlled MOSFET.
+One inductor.
+One freewheel diode.
+Simple low-side gate drive.
+No floating high-side gate driver.
+Common PV/MCU electrical reference.
+Negative output polarity is acceptable.
+Classical inverting buck-boost operating equation
+
+Vout = -Vin × D/(1-D)
+
+At maximum illumination:
+
+Vin = 31.1 V.
+
+|Vout| = 101.5 V.
+
+D = 101.5 / (31.1 + 101.5) = 76.5%.
+
+Estimated average inductor current in continuous conduction mode:
+
+IL = Iout/(1-D)
+
+IL ≈ 15.8 A.
+
+Inductor peak current will be higher and must be calculated from switching frequency and ripple requirements.
+
+Approximate MOSFET voltage stress:
+
+VDS = Vin + |Vout| ≈ 133 V, excluding switching transients.
+
+Device ratings and transient protection require engineering margin.
+
+8. MCU control architecture
+
+The user wants to implement the converter control using an MCU rather than relying on a dedicated complete converter controller.
+
+An ATmega328P is under consideration, although the exact MCU is not yet finalized.
+
+Desired functions:
+
+PV voltage acquisition.
+PV current acquisition.
+MPPT Perturb & Observe algorithm.
+PWM generation.
+Output voltage/current monitoring.
+Startup/shutdown management.
