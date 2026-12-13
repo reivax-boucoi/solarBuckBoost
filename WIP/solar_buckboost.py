@@ -18,8 +18,8 @@ STC_IRRADIANCE = 1000.0
 R_HEATER = 27.3
 
 # Converter
-L = 100e-6
-F_PWM = 50e3
+L = 5.3e-6
+F_PWM = 150e3
 
 # Duty cycle sweep
 DUTY_MIN = 0.01
@@ -178,7 +178,7 @@ duties = np.arange(
     DUTY_STEP
 )
 
-irradiance = 250
+irradiance = 1000
 
 results = [
     solve_pv_operating_point(d, irradiance)
@@ -397,6 +397,6 @@ ax.grid(True, alpha=0.3)
 ax.legend()
 
 
-fig.suptitle("Solar input buck-boost ideal solver, Irr={irradiance:f}W/m²",fontsize=14)
+fig.suptitle(f"Solar input buck-boost ideal solver, Irr={irradiance:.0f}W/m²",fontsize=14)
 
 plt.show()
