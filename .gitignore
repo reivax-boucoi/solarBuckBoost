@@ -4,7 +4,7 @@
 *.asy.bak *.asc.bak *.cir.bak *.plt.bak *.tmp
 
 
--backups/ _autosave- *.kicad_pcb-bak *.kicad_sch-bak *.kicad_pro-bak *.kicad_prl *.kicad_wks.lck
+*-backups/ _autosave- *.kicad_pcb-bak *.kicad_sch-bak *.kicad_pro-bak *.kicad_prl *.kicad_wks.lck
 
 *.lck
 
